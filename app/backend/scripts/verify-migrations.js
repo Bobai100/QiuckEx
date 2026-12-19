@@ -111,7 +111,6 @@ function assertLockContract(lockEvents, phases) {
     throw new Error(`Expected ${expectedPhases} phases under lock, recorded ${recordedPhases}`);
   }
 }
-=======
 
 function parseMigrationFile(filename) {
   if (!filename.endsWith('.sql') || filename.includes('.test.')) {
@@ -244,7 +243,6 @@ async function verifyMigrations() {
     lock.release(phase);
     lockEvents.push({ type: LOCK_RELEASE_PHASE, phase });
   };
-=======
 
   // Ensure rollback counterparts exist
   let generatedRollbacks = 0;

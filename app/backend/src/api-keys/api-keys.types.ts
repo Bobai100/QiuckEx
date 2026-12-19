@@ -73,4 +73,3 @@ export interface ScopeChangeAuditMetadata {
   /** Whether the mutation succeeded, was denied, or otherwise failed. */
   outcome: ScopeChangeOutcome;
 }
-</｜｜DSML｜｜ parameter>

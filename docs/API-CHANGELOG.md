@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to the versioning policy described in
 [PUBLIC-API-REFERENCE.md](./PUBLIC-API-REFERENCE.md#versioning-policy).
 
+Pull requests that remove an endpoint or field, narrow a schema type, or make a
+request field required must carry the `needs:breaking-change` label and include
+an entry in this file. The OpenAPI contract check enforces both requirements.
+
 ## [Unreleased]
 
 ### Added

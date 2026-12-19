@@ -5,10 +5,20 @@ on:
     branches: [main, develop]
     paths:
       - "app/backend/**"
+      - "docs/**"
+      - "scripts/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/backend.yml"
   pull_request:
     branches: [main, develop]
     paths:
       - "app/backend/**"
+      - "docs/**"
+      - "scripts/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/backend.yml"
 
 # No workflow-wide token scopes: every job declares its exact needs below.
 permissions: {}
@@ -230,3 +240,80 @@ jobs:
         run: |
           echo "### :x: Payment lifecycle integration tests failed" >> "$GITHUB_STEP_SUMMARY"
           echo "A timeout step is distinguished above from a test-assertion failure in the step's own log." >> "$GITHUB_STEP_SUMMARY"
+
+  openapi-contract-check:
+    name: OpenAPI Contract Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Fetch base branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git fetch origin "$BASE_REF:refs/remotes/origin/$BASE_REF" --depth=1
+
+      - name: Generate PR OpenAPI spec
+        working-directory: app/backend
+        env:
+          NODE_ENV: test
+          NETWORK: testnet
+          SUPABASE_URL: https://spec-export.supabase.co
+          SUPABASE_ANON_KEY: spec-export-key
+        run: |
+          pnpm run docs:export
+          cp openapi.json "$RUNNER_TEMP/pr-openapi.json"
+
+      - name: Load base OpenAPI spec
+        id: base
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if git cat-file -e "origin/$BASE_REF:docs/openapi.json" 2>/dev/null; then
+            git show "origin/$BASE_REF:docs/openapi.json" > "$RUNNER_TEMP/base-openapi.json"
+            echo "baseline=present" >> "$GITHUB_OUTPUT"
+          else
+            printf '%s\n' '{"openapi":"3.0.3","info":{"title":"OpenAPI","version":"0.0.0"},"paths":{}}' > "$RUNNER_TEMP/base-openapi.json"
+            echo "baseline=absent" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check API changelog update
+        id: changelog
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if git diff --name-only "origin/$BASE_REF" HEAD -- docs/API-CHANGELOG.md | grep -q .; then
+            echo "updated=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compare OpenAPI contracts
+        run: |
+          node scripts/compare-openapi.mjs \
+            --base "$RUNNER_TEMP/base-openapi.json" \
+            --head "$RUNNER_TEMP/pr-openapi.json" \
+            --baseline "${{ steps.base.outputs.baseline }}" \
+            --pr-labels '${{ toJSON(github.event.pull_request.labels.*.name) }}' \
+            --changelog-updated ${{ steps.changelog.outputs.updated }} \
+            --summary "$GITHUB_STEP_SUMMARY"

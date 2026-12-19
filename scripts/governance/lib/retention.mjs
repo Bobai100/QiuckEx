@@ -46,7 +46,6 @@ export const FIELD_DELETION_BEHAVIORS = [
   "device_local",
 ];
 export const UNKNOWN_FIELD_STATUSES = ["unknown", "under_review", "confirmed_absent"];
-=======
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const INDEFINITE = -1;

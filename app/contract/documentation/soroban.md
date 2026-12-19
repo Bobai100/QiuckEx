@@ -236,7 +236,6 @@ Stop conditions — do not proceed with the upgrade if any apply:
 - Storage or version metadata differs from the documented expectation.
 - Rollback cannot be demonstrated or its evidence is missing.
 - The environment registry is not updated for an affected network.
-=======
 
 ## Contract error codes for client integrators
 

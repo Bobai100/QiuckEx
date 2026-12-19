@@ -208,14 +208,3 @@ describe("isPermanentHttpStatus", () => {
     expect(isPermanentHttpStatus(status)).toBe(false);
   });
 });
-
-  });
-
-  it("never re-attempts a sent delivery", () => {
-    expect(canAttemptDelivery(record({ status: "sent" }), [])).toBe(false);
-  });
-
-  it("never re-attempts a quarantined delivery", () => {
-    expect(canAttemptDelivery(record({ status: "dlq" }), [])).toBe(false);
-  });
-});

@@ -8,7 +8,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiCompatibilityService } from './api-compatibility.service';
-import { NetworkSafetyGuard } from '../common/guards/network-safety.guard';
+import { NetworkSafetyGuard } from '../feature-flags/network-safety.guard';
 import { FeatureFlag } from '../common/decorators/feature-flag.decorator';
 import { FeatureFlagGuard } from '../common/guards/feature-flag.guard';
 
@@ -46,6 +46,3 @@ export class ApiCompatibilityController {
     };
   }
 }
-</｜｜DSML｜｜ parameter>
-</｜｜DSML｜｜ invoke>
-</｜｜DSML｜｜ calls>

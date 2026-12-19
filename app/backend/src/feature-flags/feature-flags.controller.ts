@@ -13,6 +13,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiBody,
   ApiHeader,
   ApiOperation,
   ApiProperty,
@@ -20,7 +21,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsNumber, IsOptional, IsString, MaxLength, Min, MinLength } from 'class-validator';
 import { Request } from 'express';
 
 import {
@@ -32,7 +33,7 @@ import {
 import { FeatureFlagsService } from './feature-flags.service';
 import { FlagAuditEntry } from '../audit/audit.model';
 import { AuditService } from '../audit/audit.service';
-import { NetworkSafetyGuard } from '../common/guards/network-safety.guard';
+import { NetworkSafetyGuard } from './network-safety.guard';
 
 /** DTO for setting a deploy freeze (hold) on an environment. */
 class SetDeployFreezeDto {

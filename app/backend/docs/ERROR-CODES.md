@@ -52,7 +52,6 @@ request header. The resolved value is echoed back in:
   value fails validation, the server discards it and generates a fresh UUID v4
   instead of echoing the untrusted value back. The replacement is what appears
   in `X-Correlation-ID`, `x-request-id`, `error.request_id`, and the logs.
-=======
 
 ---
 
