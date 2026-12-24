@@ -1,12 +1,11 @@
+import { getApiBaseUrlOrEmpty } from "@/lib/env";
 import { isAuthFailure, notifyAuthExpired } from "@/lib/auth-session";
 
 /**
  * Backend origin for browser calls. Override in `.env.local`:
  * `NEXT_PUBLIC_QUICKEX_API_URL=https://api.example.com`
  */
-export const getQuickexApiBase = (): string =>
-  process.env.NEXT_PUBLIC_QUICKEX_API_URL?.replace(/\/$/, "") ||
-  "http://localhost:4000";
+export const getQuickexApiBase = (): string => getApiBaseUrlOrEmpty();
 
 /**
  * `fetch` wrapper that centrally detects authentication/session expiry (FE-70).
