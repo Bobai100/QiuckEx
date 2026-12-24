@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import QRCode from "react-qr-code";
 import { Download, Copy } from "lucide-react";
 import { verifyPaymentLinkQR } from "../lib/qrLinkVerification";
+import { logError } from "@/lib/logger";
 
 export type QRErrorCorrection = "L" | "M" | "Q" | "H";
 
@@ -64,7 +65,7 @@ export function QRPreview({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.error("Failed to copy:", err);
+      logError("Failed to copy:", err);
     }
   };
 
