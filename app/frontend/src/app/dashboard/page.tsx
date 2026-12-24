@@ -4,6 +4,11 @@ import { Suspense, useEffect, useMemo, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import dynamic from "next/dynamic";
+const AnalyticsDashboard = dynamic(() => import("@/components/AnalyticsDashboard"), {
+  ssr: false,
+  loading: () => <div className="h-64 rounded-3xl bg-surface animate-pulse" aria-busy="true" />,
+});
 import { NetworkBadge } from "@/components/NetworkBadge";
 import { fetchAnalytics, clearAnalyticsCache, type AnalyticsData } from "@/hooks/analyticsApi";
 import { getActivePublicKey, subscribeToActivePublicKey } from "@/lib/publicKey";
